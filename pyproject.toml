@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "py-ar-engine"
+version = "1.0.0"
+description = "Planar 4x4 fiducial marker tracking and 6-DOF solvePnP AR renderer in Python and OpenCV"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Valentinus Marvel" }]
+dependencies = ["numpy>=1.26.0", "opencv-python-headless>=4.9.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
