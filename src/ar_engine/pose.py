@@ -3,9 +3,14 @@
 Computes 6-DOF camera-to-marker spatial transformation (Rotation and Translation).
 """
 
+from __future__ import annotations
+
+import math
 from typing import Optional, Tuple
 import numpy as np
 import cv2
+
+_VALID_SOLVERS = ("ippe", "iterative", "sqpnp")
 
 
 def estimate_marker_pose(
@@ -13,7 +18,7 @@ def estimate_marker_pose(
     marker_length: float,
     camera_matrix: np.ndarray,
     dist_coeffs: Optional[np.ndarray] = None,
-    method: str = "ippe"
+    method: str = "ippe",
 ) -> Tuple[np.ndarray, np.ndarray]:
     """
     Computes 3D pose (rvec, tvec) of a planar marker from its 4 2D image corners.
@@ -21,22 +26,31 @@ def estimate_marker_pose(
     Method can be 'ippe', 'iterative', or 'sqpnp'.
     """
     s = float(marker_length)
-    half_s = s / 2.0
+    if not math.isfinite(s) or s <= 0.0:
+        raise ValueError("marker_length must be finite and positive")
 
-    # 3D object points in marker coordinate frame (Z=0 plane)
-    obj_points = np.array([
-        [-half_s,  half_s, 0.0],
-        [ half_s,  half_s, 0.0],
-        [ half_s, -half_s, 0.0],
-        [-half_s, -half_s, 0.0]
-    ], dtype=np.float64)
+    m_lower = method.lower()
+    if m_lower not in _VALID_SOLVERS:
+        raise ValueError(f"Unsupported solvePnP method {method!r}; expected one of {_VALID_SOLVERS}")
 
     img_points = np.ascontiguousarray(corners, dtype=np.float64).reshape(-1, 2)
+    if img_points.shape != (4, 2):
+        raise ValueError(f"Expected 4 marker corners with shape (4, 2), got {img_points.shape}")
+
+    half_s = s / 2.0
+    obj_points = np.array(
+        [
+            [-half_s,  half_s, 0.0],
+            [ half_s,  half_s, 0.0],
+            [ half_s, -half_s, 0.0],
+            [-half_s, -half_s, 0.0],
+        ],
+        dtype=np.float64,
+    )
+
     if dist_coeffs is None:
         dist_coeffs = np.zeros((5, 1), dtype=np.float64)
 
-    # Map solver method string to OpenCV flag
-    m_lower = method.lower()
     if m_lower == "ippe":
         pnp_flag = getattr(cv2, "SOLVEPNP_IPPE_SQUARE", cv2.SOLVEPNP_ITERATIVE)
     elif m_lower == "sqpnp":
@@ -47,9 +61,9 @@ def estimate_marker_pose(
     success, rvec, tvec = cv2.solvePnP(
         obj_points,
         img_points,
-        camera_matrix,
-        dist_coeffs,
-        flags=pnp_flag
+        np.ascontiguousarray(camera_matrix, dtype=np.float64),
+        np.ascontiguousarray(dist_coeffs, dtype=np.float64),
+        flags=pnp_flag,
     )
 
     if not success:

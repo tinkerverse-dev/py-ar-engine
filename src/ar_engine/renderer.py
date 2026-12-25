@@ -80,9 +80,8 @@ def draw_solid_mesh(
         face_color = colors[idx % len(colors)] if colors else default_colors[idx % len(default_colors)]
         cv2.fillPoly(overlay, [poly_pts], face_color)
 
-    # Alpha blend overlay onto original image
-    cv2.addWeighted(overlay, alpha, image, 1.0 - alpha, 0, image)
-    return image
+    # Alpha blend overlay onto a copy so caller input is never mutated in place
+    return cv2.addWeighted(overlay, alpha, image, 1.0 - alpha, 0)
 
 
 def draw_marker_outline(
