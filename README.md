@@ -1,5 +1,8 @@
 # py-ar-engine
 
+[![CI](https://github.com/tinkerverse-dev/py-ar-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/tinkerverse-dev/py-ar-engine/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 A planar augmented reality pipeline written in Python using OpenCV and NumPy.
 
 The engine synthesizes and detects 4x4 binary fiducial markers across grayscale, BGR, single-channel, and BGRA frames, validates outer border darkness and canonical rotation invariance, estimates 6-DOF pose via `cv2.solvePnP` (IPPE Square, SQPnP, and Iterative solvers), inverts world-to-camera transforms, and composites wireframe meshes, alpha-shaded solid geometry, and homography-warped textures without mutating source frames.
